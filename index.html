@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Flight Itinerary Tracker</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f3f4f6;
+        }
+
+        /* Custom scrollbar for better aesthetics */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1; 
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1; 
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8; 
+        }
+
+        /* Timeline vertical line logic */
+        .timeline-line {
+            position: absolute;
+            left: 24px; /* Center of the icon roughly */
+            top: 40px;
+            bottom: 20px;
+            width: 2px;
+            background-color: #e2e8f0;
+            z-index: 0;
+        }
+
+        /* Custom Accordion Animation */
+        details > summary {
+            list-style: none;
+        }
+        details > summary::-webkit-details-marker {
+            display: none;
+        }
+        
+        .accordion-content {
+            transition: all 0.3s ease-in-out;
+            max-height: 0;
+            overflow: hidden;
+            opacity: 0;
+        }
+        
+        details[open] .accordion-content {
+            max-height: 500px;
+            opacity: 1;
+            padding-top: 1rem;
+        }
+
+        details[open] .arrow-icon {
+            transform: rotate(180deg);
+        }
+        .arrow-icon {
+            transition: transform 0.2s;
+        }
+    </style>
+</head>
+<body class="text-gray-800 pb-12">
+
+    <!-- Header -->
+    <header class="bg-gradient-to-r from-blue-600 to-indigo-700 text-white py-6 shadow-lg">
+        <div class="max-w-4xl mx-auto px-4 sm:px-6">
+            <div class="flex items-center gap-3 mb-1">
+                <i class="fa-solid fa-plane-departure text-2xl"></i>
+                <h1 class="text-2xl font-bold">Flight Itinerary Tracker</h1>
+            </div>
+            <p class="text-blue-100 text-sm font-medium ml-9">Damascus (DAM) &rarr; Dallas/Fort Worth (DFW)</p>
+        </div>
+    </header>
+
+    <main class="max-w-4xl mx-auto px-4 sm:px-6 -mt-4 relative z-10 space-y-6">
+
+        <!-- Booking Confirmation Card -->
+        <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-6">
+            <h2 class="text-lg font-bold text-gray-900 mb-4">Booking Confirmation</h2>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+                <!-- Passenger -->
+                <div class="flex items-start gap-3">
+                    <div class="w-8 h-8 rounded-full bg-blue-50 flex items-center justify-center text-blue-600 mt-1">
+                        <i class="fa-regular fa-user"></i>
+                    </div>
+                    <div>
+                        <p class="text-xs text-gray-500 uppercase font-semibold tracking-wide">Passenger Name</p>
+                        <p class="font-medium text-gray-900">David Javier Martinez</p>
+                    </div>
+                </div>
+
+                <!-- Date -->
+                <div class="flex items-start gap-3">
+                    <div class="w-8 h-8 rounded-full bg-blue-50 flex items-center justify-center text-blue-600 mt-1">
+                        <i class="fa-regular fa-calendar"></i>
+                    </div>
+                    <div>
+                        <p class="text-xs text-gray-500 uppercase font-semibold tracking-wide">Travel Date</p>
+                        <p class="font-medium text-gray-900">November 24, 2025</p>
+                    </div>
+                </div>
+
+                <!-- Fare -->
+                <div class="flex items-start gap-3">
+                    <div class="w-8 h-8 rounded-full bg-blue-50 flex items-center justify-center text-blue-600 mt-1">
+                        <i class="fa-solid fa-dollar-sign"></i>
+                    </div>
+                    <div>
+                        <p class="text-xs text-gray-500 uppercase font-semibold tracking-wide">Total Fare</p>
+                        <p class="font-medium text-gray-900">$1,050 USD</p>
+                    </div>
+                </div>
+
+                <!-- Baggage -->
+                <div class="flex items-start gap-3">
+                    <div class="w-8 h-8 rounded-full bg-blue-50 flex items-center justify-center text-blue-600 mt-1">
+                        <i class="fa-solid fa-suitcase"></i>
+                    </div>
+                    <div>
+                        <p class="text-xs text-gray-500 uppercase font-semibold tracking-wide">Baggage Allowance</p>
+                        <p class="font-medium text-gray-900 text-sm">1 checked bag (23kg) + 1 carry-on (8kg) per segment</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tags -->
+            <div class="flex flex-wrap gap-2 border-t border-gray-100 pt-4">
+                <span class="bg-gray-100 text-gray-600 text-xs px-2 py-1 rounded font-mono">DAM-DFW-251124</span>
+                <span class="bg-gray-100 text-gray-600 text-xs px-2 py-1 rounded">One-Way International</span>
+                <span class="bg-gray-100 text-gray-600 text-xs px-2 py-1 rounded">1 Adult</span>
+                <button onclick="copyItinerary()" class="ml-auto text-blue-600 hover:text-blue-800 text-xs font-semibold flex items-center gap-1 transition-colors">
+                    <i class="fa-regular fa-copy"></i> Copy details
+                </button>
+            </div>
+        </div>
+
+        <!-- Flight Journey Card -->
+        <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-6 relative overflow-hidden">
+            <h2 class="text-lg font-bold text-gray-900 mb-6">Flight Journey</h2>
+            
+            <!-- Timeline Connectors -->
+            <div class="relative">
+                <!-- Vertical Line connecting segments -->
+                <div class="absolute left-[23px] top-8 bottom-12 w-0.5 bg-gray-200 z-0"></div>
+
+                <!-- Segment 1 -->
+                <div class="relative z-10 mb-10 group">
+                    <div class="flex items-start gap-4">
+                        <div class="flex-shrink-0 w-12 h-12 rounded-full bg-green-500 text-white flex items-center justify-center shadow-sm ring-4 ring-white z-10">
+                            <i class="fa-solid fa-plane-departure text-sm transform -rotate-12"></i>
+                        </div>
+                        <div class="flex-grow">
+                            <div class="flex justify-between items-start flex-wrap gap-2">
+                                <h3 class="font-bold text-gray-800">Segment 1: DAM &rarr; OTP</h3>
+                                <span class="bg-green-100 text-green-700 text-xs px-2 py-0.5 rounded-full font-medium">On Time</span>
+                            </div>
+                            
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-3">
+                                <div>
+                                    <div class="flex items-center gap-1 text-gray-500 text-xs mb-1">
+                                        <i class="fa-regular fa-circle-dot"></i> Departure
+                                    </div>
+                                    <p class="font-semibold text-gray-900">Damascus (DAM)</p>
+                                    <p class="text-xs text-gray-500">Damascus International Airport</p>
+                                    <p class="text-sm font-medium text-blue-700 mt-1">Mon, Nov 24, 2025</p>
+                                    <p class="text-lg font-bold text-blue-600">6:45 PM EET</p>
+                                </div>
+                                <div>
+                                    <div class="flex items-center gap-1 text-gray-500 text-xs mb-1">
+                                        <i class="fa-solid fa-location-dot"></i> Arrival
+                                    </div>
+                                    <p class="font-semibold text-gray-900">Bucharest (OTP)</p>
+                                    <p class="text-xs text-gray-500">Henri Coandă International Airport</p>
+                                    <p class="text-sm font-medium text-blue-700 mt-1">Mon, Nov 24, 2025</p>
+                                    <p class="text-lg font-bold text-blue-600">9:07 PM EET</p>
+                                </div>
+                            </div>
+                            
+                            <div class="mt-3 flex flex-wrap gap-3 text-xs text-gray-500 items-center">
+                                <span class="flex items-center gap-1"><i class="fa-regular fa-clock"></i> 2h 22m</span>
+                                <span class="w-1 h-1 bg-gray-300 rounded-full"></span>
+                                <span>Airline: <strong>Dan Air</strong></span>
+                                <span class="w-1 h-1 bg-gray-300 rounded-full"></span>
+                                <span>Flight: <strong>DA 702</strong></span>
+                                <span class="w-1 h-1 bg-gray-300 rounded-full"></span>
+                                <span>Aircraft: Airbus A320</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Segment 2 -->
+                <div class="relative z-10">
+                    <div class="flex items-start gap-4">
+                        <div class="flex-shrink-0 w-12 h-12 rounded-full bg-green-500 text-white flex items-center justify-center shadow-sm ring-4 ring-white z-10">
+                            <i class="fa-solid fa-plane-arrival text-sm transform -rotate-12"></i>
+                        </div>
+                        <div class="flex-grow">
+                            <div class="flex justify-between items-start flex-wrap gap-2">
+                                <h3 class="font-bold text-gray-800">Segment 2: OTP &rarr; DFW</h3>
+                                <span class="bg-green-100 text-green-700 text-xs px-2 py-0.5 rounded-full font-medium">On Time</span>
+                            </div>
+                            
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-3">
+                                <div>
+                                    <div class="flex items-center gap-1 text-gray-500 text-xs mb-1">
+                                        <i class="fa-regular fa-circle-dot"></i> Departure
+                                    </div>
+                                    <p class="font-semibold text-gray-900">Bucharest (OTP)</p>
+                                    <p class="text-xs text-gray-500">Henri Coandă International Airport</p>
+                                    <p class="text-sm font-medium text-blue-700 mt-1">Tue, Nov 25, 2025</p>
+                                    <p class="text-lg font-bold text-blue-600">2:00 PM EET</p>
+                                </div>
+                                <div>
+                                    <div class="flex items-center gap-1 text-gray-500 text-xs mb-1">
+                                        <i class="fa-solid fa-location-dot"></i> Arrival
+                                    </div>
+                                    <p class="font-semibold text-gray-900">Dallas/Fort Worth (DFW)</p>
+                                    <p class="text-xs text-gray-500">Dallas/Fort Worth International Airport</p>
+                                    <p class="text-sm font-medium text-blue-700 mt-1">Tue, Nov 25, 2025</p>
+                                    <p class="text-lg font-bold text-blue-600">6:45 PM CST</p>
+                                </div>
+                            </div>
+                            
+                            <div class="mt-3 flex flex-wrap gap-3 text-xs text-gray-500 items-center">
+                                <span class="flex items-center gap-1"><i class="fa-regular fa-clock"></i> 12h 45m</span>
+                                <span class="w-1 h-1 bg-gray-300 rounded-full"></span>
+                                <span>Airline: <strong>Lufthansa</strong></span>
+                                <span class="w-1 h-1 bg-gray-300 rounded-full"></span>
+                                <span>Flight: <strong>LH 1203 / LH 437</strong></span>
+                                <span class="w-1 h-1 bg-gray-300 rounded-full"></span>
+                                <span>Aircraft: Boeing 787 Dreamliner</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Layover Card -->
+        <div class="bg-yellow-50 rounded-xl shadow-sm border border-yellow-200 p-5">
+            <div class="flex items-start gap-3">
+                <i class="fa-solid fa-hourglass-half text-yellow-600 mt-1"></i>
+                <div class="w-full">
+                    <h3 class="font-bold text-gray-900">Layover in Bucharest (OTP)</h3>
+                    
+                    <div class="bg-white border border-yellow-100 rounded-lg p-3 mt-3 shadow-sm">
+                        <div class="flex items-center gap-2 mb-1">
+                            <i class="fa-regular fa-clock text-gray-400"></i>
+                            <span class="font-bold text-gray-800">16h 53m</span>
+                            <span class="text-gray-500 text-sm">overnight layover</span>
+                        </div>
+                        <div class="text-xs text-gray-400 ml-6">
+                            Arrival: 9:07 PM EET <br>
+                            Next Departure: 2:00 PM EET (next day)
+                        </div>
+                    </div>
+
+                    <div class="mt-4">
+                        <p class="text-xs font-bold text-yellow-700 uppercase mb-2 flex items-center gap-1">
+                            <i class="fa-solid fa-lightbulb"></i> Recommendations
+                        </p>
+                        <ul class="text-sm text-gray-700 space-y-1 ml-1">
+                            <li class="flex items-center gap-2">
+                                <i class="fa-solid fa-martini-glass-citrus text-yellow-500 text-xs w-4"></i>
+                                Tarom Lounge (~€30 entry)
+                            </li>
+                            <li class="flex items-center gap-2">
+                                <i class="fa-solid fa-bed text-yellow-500 text-xs w-4"></i>
+                                Vienna House OTP Airport Hotel (~€100/night)
+                            </li>
+                            <li class="flex items-center gap-2">
+                                <i class="fa-solid fa-bus text-yellow-500 text-xs w-4"></i>
+                                Free city shuttle to Bucharest center
+                            </li>
+                        </ul>
+                    </div>
+
+                    <p class="text-xs text-gray-500 mt-4 pt-3 border-t border-yellow-200">
+                        Next Flight Check-in: Opens 3 hours prior at Terminal 1, Check-in Counters 101-150
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Detailed Flight Info (Accordions) -->
+        <div class="space-y-4">
+            <h2 class="text-lg font-bold text-gray-900">Detailed Flight Information</h2>
+            
+            <details class="bg-white rounded-xl shadow-sm border border-gray-100 group">
+                <summary class="flex justify-between items-center p-4 cursor-pointer hover:bg-gray-50 rounded-xl transition-colors select-none">
+                    <div class="flex items-center gap-2 text-blue-600 font-medium">
+                        <i class="fa-solid fa-plane text-sm"></i>
+                        Flight DA 702 - Detailed Information
+                    </div>
+                    <i class="fa-solid fa-chevron-down text-gray-400 arrow-icon"></i>
+                </summary>
+                <div class="accordion-content px-4 pb-4 text-sm text-gray-600">
+                    <div class="grid grid-cols-2 gap-4 border-t border-gray-100 pt-3">
+                        <div>
+                            <p class="text-xs text-gray-400">Class</p>
+                            <p class="font-medium">Economy (Y)</p>
+                        </div>
+                        <div>
+                            <p class="text-xs text-gray-400">Meal</p>
+                            <p class="font-medium">Snack / Refreshments</p>
+                        </div>
+                        <div>
+                            <p class="text-xs text-gray-400">Seat Pitch</p>
+                            <p class="font-medium">29 inches</p>
+                        </div>
+                        <div>
+                            <p class="text-xs text-gray-400">Power</p>
+                            <p class="font-medium">No USB/Power</p>
+                        </div>
+                    </div>
+                </div>
+            </details>
+
+            <details class="bg-white rounded-xl shadow-sm border border-gray-100 group">
+                <summary class="flex justify-between items-center p-4 cursor-pointer hover:bg-gray-50 rounded-xl transition-colors select-none">
+                    <div class="flex items-center gap-2 text-blue-600 font-medium">
+                        <i class="fa-solid fa-plane text-sm"></i>
+                        Flight LH 1203 / LH 437 - Detailed Information
+                    </div>
+                    <i class="fa-solid fa-chevron-down text-gray-400 arrow-icon"></i>
+                </summary>
+                <div class="accordion-content px-4 pb-4 text-sm text-gray-600">
+                    <div class="grid grid-cols-2 gap-4 border-t border-gray-100 pt-3">
+                        <div>
+                            <p class="text-xs text-gray-400">Class</p>
+                            <p class="font-medium">Economy (H)</p>
+                        </div>
+                        <div>
+                            <p class="text-xs text-gray-400">Meal</p>
+                            <p class="font-medium">Dinner & Breakfast</p>
+                        </div>
+                        <div>
+                            <p class="text-xs text-gray-400">Entertainment</p>
+                            <p class="font-medium">Seatback TV</p>
+                        </div>
+                        <div>
+                            <p class="text-xs text-gray-400">Power</p>
+                            <p class="font-medium">AC Power + USB</p>
+                        </div>
+                    </div>
+                </div>
+            </details>
+        </div>
+
+        <!-- Important Travel Info -->
+        <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-6">
+            <h2 class="text-lg font-bold text-gray-900 mb-6">Important Travel Information</h2>
+            
+            <div class="space-y-4">
+                <!-- Travel Time -->
+                <div class="bg-blue-50 rounded-lg p-3 flex gap-3 border border-blue-100">
+                    <i class="fa-regular fa-clock text-blue-500 mt-1"></i>
+                    <div>
+                        <h4 class="text-sm font-bold text-gray-800">Total Travel Time</h4>
+                        <p class="text-sm text-gray-600 flex items-center gap-2 mt-1">
+                            <i class="fa-regular fa-circle-check text-green-500 text-xs"></i> ~31 hours (including layover)
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Time Zones -->
+                <div class="bg-blue-50 rounded-lg p-3 flex gap-3 border border-blue-100">
+                    <i class="fa-solid fa-globe text-blue-500 mt-1"></i>
+                    <div>
+                        <h4 class="text-sm font-bold text-gray-800">Time Zones</h4>
+                        <div class="space-y-1 mt-1">
+                            <p class="text-sm text-gray-600 flex items-center gap-2">
+                                <i class="fa-regular fa-circle-check text-green-500 text-xs"></i> EET (UTC+2) &rarr; CST (UTC-6)
+                            </p>
+                            <p class="text-sm text-gray-600 flex items-center gap-2">
+                                <i class="fa-regular fa-circle-check text-green-500 text-xs"></i> Gain 8 hours overall
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Docs Needed -->
+                <div class="bg-blue-50 rounded-lg p-3 flex gap-3 border border-blue-100">
+                    <i class="fa-regular fa-file-lines text-blue-500 mt-1"></i>
+                    <div>
+                        <h4 class="text-sm font-bold text-gray-800">Documents Needed</h4>
+                        <div class="space-y-1 mt-1">
+                            <p class="text-sm text-gray-600 flex items-center gap-2">
+                                <i class="fa-regular fa-circle-check text-green-500 text-xs"></i> Valid passport (6+ months validity)
+                            </p>
+                            <p class="text-sm text-gray-600 flex items-center gap-2">
+                                <i class="fa-regular fa-circle-check text-green-500 text-xs"></i> Syrian exit visa if required
+                            </p>
+                            <p class="text-sm text-gray-600 flex items-center gap-2">
+                                <i class="fa-regular fa-circle-check text-green-500 text-xs"></i> Romanian transit visa (Schengen)
+                            </p>
+                            <p class="text-sm text-gray-600 flex items-center gap-2">
+                                <i class="fa-regular fa-circle-check text-green-500 text-xs"></i> US entry docs (Visa/ESTA for DFW)
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                 <!-- Health & Safety -->
+                 <div class="bg-blue-50 rounded-lg p-3 flex gap-3 border border-blue-100">
+                    <i class="fa-solid fa-shield-heart text-blue-500 mt-1"></i>
+                    <div>
+                        <h4 class="text-sm font-bold text-gray-800">Health & Safety</h4>
+                        <div class="space-y-1 mt-1">
+                            <p class="text-sm text-gray-600 flex items-center gap-2">
+                                <i class="fa-regular fa-circle-check text-green-500 text-xs"></i> Check CDC/IATA for vaccinations
+                            </p>
+                            <p class="text-sm text-gray-600 flex items-center gap-2">
+                                <i class="fa-regular fa-circle-check text-green-500 text-xs"></i> DFW has Global Entry for faster customs
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Changes -->
+                <div class="bg-blue-50 rounded-lg p-3 flex gap-3 border border-blue-100">
+                    <i class="fa-solid fa-rotate text-blue-500 mt-1"></i>
+                    <div>
+                        <h4 class="text-sm font-bold text-gray-800">Changes & Cancellation</h4>
+                        <div class="space-y-1 mt-1">
+                            <p class="text-sm text-gray-600 flex items-center gap-2">
+                                <i class="fa-regular fa-circle-check text-green-500 text-xs"></i> Flexible fares allow modifications
+                            </p>
+                            <p class="text-sm text-gray-600 flex items-center gap-2">
+                                <i class="fa-regular fa-circle-check text-green-500 text-xs"></i> Contact airline 24h prior
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Next Steps -->
+             <div class="bg-yellow-50 border border-yellow-200 rounded-lg p-4 mt-6">
+                <div class="flex gap-2">
+                    <i class="fa-solid fa-circle-info text-yellow-600 mt-0.5"></i>
+                    <div>
+                        <h4 class="text-sm font-bold text-gray-900">Next Steps</h4>
+                        <p class="text-xs text-gray-600 mt-1">
+                            Book via airline sites (danair.eu for first leg, lufthansa.com for second) or aggregators like Expedia for bundled pricing.
+                        </p>
+                    </div>
+                </div>
+             </div>
+        </div>
+
+        <!-- Footer -->
+        <div class="text-center text-xs text-gray-400 mt-8">
+            <p>This is a simulated realistic itinerary. In a real booking, verify visa requirements, travel restrictions, and exact fares via airline websites.</p>
+        </div>
+
+    </main>
+
+    <script>
+        // Simple script to simulate copying details to clipboard
+        function copyItinerary() {
+            const text = "Flight Itinerary: DAM to DFW. Nov 24, 2025. Passenger: David Javier Martinez. Total: $1,050 USD.";
+            navigator.clipboard.writeText(text).then(() => {
+                const btn = document.querySelector('button[onclick="copyItinerary()"]');
+                const originalHTML = btn.innerHTML;
+                
+                btn.innerHTML = '<i class="fa-solid fa-check"></i> Copied!';
+                btn.classList.add('text-green-600');
+                btn.classList.remove('text-blue-600');
+                
+                setTimeout(() => {
+                    btn.innerHTML = originalHTML;
+                    btn.classList.remove('text-green-600');
+                    btn.classList.add('text-blue-600');
+                }, 2000);
+            }).catch(err => {
+                console.error('Failed to copy: ', err);
+            });
+        }
+    </script>
+</body>
+</html>
